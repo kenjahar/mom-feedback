@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meeting Feedback — SERGAS</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+      background: linear-gradient(135deg, #f0f4f8 0%, #d9e2ec 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 10px 40px rgba(26, 54, 93, 0.12);
+      max-width: 520px;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .card-header {
+      background: linear-gradient(135deg, #1a365d 0%, #2d4a7c 100%);
+      padding: 28px 24px;
+      text-align: center;
+    }
+
+    .card-header h1 {
+      color: #ffffff;
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+
+    .card-header p {
+      color: #a0c4ff;
+      font-size: 13px;
+    }
+
+    .card-body {
+      padding: 28px 24px;
+    }
+
+    .meeting-info {
+      background: #f7fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 24px;
+      font-size: 13px;
+      color: #4a5568;
+      line-height: 1.6;
+    }
+
+    .meeting-info strong {
+      color: #2d3748;
+    }
+
+    .section-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: #2d3748;
+      margin-bottom: 12px;
+    }
+
+    .stars-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .star-btn {
+      width: 60px;
+      height: 60px;
+      border-radius: 12px;
+      border: 2px solid #e2e8f0;
+      background: #ffffff;
+      font-size: 28px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .star-btn:hover {
+      transform: scale(1.1);
+    }
+
+    .star-btn.selected {
+      border-color: transparent;
+      transform: scale(1.12);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .star-btn[data-rating="1"].selected {
+      background: #ff6b6b;
+    }
+
+    .star-btn[data-rating="2"].selected {
+      background: #ffa94d;
+    }
+
+    .star-btn[data-rating="3"].selected {
+      background: #ffd43b;
+    }
+
+    .star-btn[data-rating="4"].selected {
+      background: #69db7c;
+    }
+
+    .star-btn[data-rating="5"].selected {
+      background: #38d9a9;
+    }
+
+    .star-btn .label {
+      font-size: 9px;
+      color: #718096;
+      margin-top: 2px;
+      position: absolute;
+      bottom: -18px;
+    }
+
+    .star-btn.selected .label {
+      color: #2d3748;
+      font-weight: 600;
+    }
+
+    .comments-group {
+      margin-top: 8px;
+      margin-bottom: 20px;
+    }
+
+    .comments-group textarea {
+      width: 100%;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px;
+      font-family: inherit;
+      font-size: 14px;
+      resize: vertical;
+      min-height: 80px;
+      transition: border-color 0.2s;
+    }
+
+    .comments-group textarea:focus {
+      outline: none;
+      border-color: #1a365d;
+    }
+
+    .email-group {
+      margin-bottom: 20px;
+    }
+
+    .email-group input {
+      width: 100%;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px;
+      font-family: inherit;
+      font-size: 14px;
+      transition: border-color 0.2s;
+    }
+
+    .email-group input:focus {
+      outline: none;
+      border-color: #1a365d;
+    }
+
+    .name-group {
+      margin-bottom: 16px;
+    }
+
+    .name-group input {
+      width: 100%;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px;
+      font-family: inherit;
+      font-size: 14px;
+      transition: border-color 0.2s;
+    }
+
+    .name-group input:focus {
+      outline: none;
+      border-color: #1a365d;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #1a365d 0%, #2d4a7c 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .submit-btn:hover {
+      opacity: 0.9;
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .error-msg {
+      color: #e53e3e;
+      font-size: 13px;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    /* Thank you state */
+    .thank-you {
+      display: none;
+      text-align: center;
+      padding: 40px 24px;
+    }
+
+    .thank-you .check {
+      width: 64px;
+      height: 64px;
+      background: #38d9a9;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+      font-size: 32px;
+      color: #ffffff;
+    }
+
+    .thank-you h2 {
+      color: #2d3748;
+      font-size: 20px;
+      margin-bottom: 8px;
+    }
+
+    .thank-you p {
+      color: #718096;
+      font-size: 14px;
+    }
+
+    /* Duplicate state */
+    .duplicate {
+      display: none;
+      text-align: center;
+      padding: 40px 24px;
+    }
+
+    .duplicate .icon {
+      width: 64px;
+      height: 64px;
+      background: #ffa94d;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+      font-size: 32px;
+      color: #ffffff;
+    }
+
+    .duplicate h2 {
+      color: #2d3748;
+      font-size: 20px;
+      margin-bottom: 8px;
+    }
+
+    .duplicate p {
+      color: #718096;
+      font-size: 14px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="card">
+    <div class="card-header">
+      <h1>SERGAS</h1>
+      <p>Meeting Feedback</p>
+    </div>
+
+    <!-- FORM STATE -->
+    <div class="card-body" id="formState">
+      <div class="meeting-info" id="meetingInfo"></div>
+
+      <p class="section-label">Rate your experience:</p>
+      <div class="stars-row" id="starsRow">
+        <button class="star-btn" data-rating="1" type="button">
+          &#9733;<span class="label">Poor</span>
+        </button>
+        <button class="star-btn" data-rating="2" type="button">
+          &#9733;<span class="label">Fair</span>
+        </button>
+        <button class="star-btn" data-rating="3" type="button">
+          &#9733;<span class="label">Average</span>
+        </button>
+        <button class="star-btn" data-rating="4" type="button">
+          &#9733;<span class="label">Good</span>
+        </button>
+        <button class="star-btn" data-rating="5" type="button">
+          &#9733;<span class="label">Excellent</span>
+        </button>
+      </div>
+
+      <div class="name-group">
+        <p class="section-label">Your name:</p>
+        <input type="text" id="clientName" placeholder="Enter your name">
+      </div>
+
+      <div class="email-group">
+        <p class="section-label">Your email:</p>
+        <input type="email" id="clientEmail" placeholder="Enter your email address">
+      </div>
+
+      <div class="comments-group">
+        <p class="section-label">Additional comments (optional):</p>
+        <textarea id="comments" placeholder="Share any additional feedback..."></textarea>
+      </div>
+
+      <p class="error-msg" id="errorMsg"></p>
+      <button class="submit-btn" id="submitBtn" disabled>Submit Feedback</button>
+    </div>
+
+    <!-- THANK YOU STATE -->
+    <div class="thank-you" id="thankYouState">
+      <div class="check">&#10003;</div>
+      <h2>Thank You!</h2>
+      <p>Your feedback has been recorded. We appreciate your time.</p>
+    </div>
+
+    <!-- DUPLICATE STATE -->
+    <div class="duplicate" id="duplicateState">
+      <div class="icon">&#8505;</div>
+      <h2>Already Submitted</h2>
+      <p>You have already submitted feedback for this meeting. Thank you!</p>
+    </div>
+  </div>
+
+  <script>
+    // =============================================
+    // CONFIGURATION — Update these values
+    // =============================================
+    const CONFIG = {
+      // Zoho CRM Functions API URL (v7, .com data center)
+      apiBaseUrl: "https://www.zohoapis.com/crm/v7/functions/submit_mom_feedback/actions/execute",
+      // API key for submit_mom_feedback function
+      apiKey: "1003.b1ad864c9b178657322289278da21757.0a2cf92d1d42fb2ad30b52c783009b08"
+    };
+
+    // Read URL parameters
+    const params = new URLSearchParams(window.location.search);
+    const meetingId = params.get("meeting_id") || "";
+    const executiveName = params.get("executive_name") || "";
+    const executiveEmail = params.get("executive_email") || "";
+    const meetingSubject = params.get("meeting_subject") || "";
+    const preselectedRating = parseInt(params.get("rating") || "0");
+
+    // Populate meeting info
+    document.getElementById("meetingInfo").innerHTML =
+      "<strong>Meeting:</strong> " + (meetingSubject || "N/A") + "<br>" +
+      "<strong>Executive:</strong> " + (executiveName || "N/A");
+
+    // Star selection
+    let selectedRating = 0;
+    const starBtns = document.querySelectorAll(".star-btn");
+
+    function selectStar(rating) {
+      selectedRating = rating;
+      starBtns.forEach(btn => {
+        btn.classList.toggle("selected", parseInt(btn.dataset.rating) === rating);
+      });
+      document.getElementById("submitBtn").disabled = false;
+    }
+
+    starBtns.forEach(btn => {
+      btn.addEventListener("click", () => selectStar(parseInt(btn.dataset.rating)));
+    });
+
+    // Pre-select star from URL
+    if (preselectedRating >= 1 && preselectedRating <= 5) {
+      selectStar(preselectedRating);
+    }
+
+    // Submit feedback
+    document.getElementById("submitBtn").addEventListener("click", async () => {
+      const clientName = document.getElementById("clientName").value.trim();
+      const clientEmail = document.getElementById("clientEmail").value.trim();
+      const comments = document.getElementById("comments").value.trim();
+      const errorEl = document.getElementById("errorMsg");
+
+      // Validate
+      if (selectedRating < 1) {
+        errorEl.textContent = "Please select a rating.";
+        errorEl.style.display = "block";
+        return;
+      }
+      if (!clientEmail) {
+        errorEl.textContent = "Please enter your email address.";
+        errorEl.style.display = "block";
+        return;
+      }
+      errorEl.style.display = "none";
+
+      // Disable button
+      const btn = document.getElementById("submitBtn");
+      btn.disabled = true;
+      btn.textContent = "Submitting...";
+
+      try {
+        // Build API URL with parameters
+        const apiUrl = new URL(CONFIG.apiBaseUrl);
+        apiUrl.searchParams.set("auth_type", "apikey");
+        apiUrl.searchParams.set("zapikey", CONFIG.apiKey);
+        apiUrl.searchParams.set("meeting_id", meetingId);
+        apiUrl.searchParams.set("rating", selectedRating.toString());
+        apiUrl.searchParams.set("client_name", clientName);
+        apiUrl.searchParams.set("client_email", clientEmail);
+        apiUrl.searchParams.set("comments", comments);
+        apiUrl.searchParams.set("executive_name", executiveName);
+        apiUrl.searchParams.set("executive_email", executiveEmail);
+        apiUrl.searchParams.set("meeting_subject", meetingSubject);
+
+        const response = await fetch(apiUrl.toString(), { method: "POST" });
+        const data = await response.json();
+
+        // Check result from function
+        const output = data?.details?.output || "";
+
+        if (output.startsWith("duplicate:")) {
+          document.getElementById("formState").style.display = "none";
+          document.getElementById("duplicateState").style.display = "block";
+        } else if (output.startsWith("success:") || output.startsWith("Success")) {
+          document.getElementById("formState").style.display = "none";
+          document.getElementById("thankYouState").style.display = "block";
+        } else if (output.startsWith("error:")) {
+          errorEl.textContent = output.replace("error: ", "");
+          errorEl.style.display = "block";
+          btn.disabled = false;
+          btn.textContent = "Submit Feedback";
+        } else {
+          // Assume success if no error prefix
+          document.getElementById("formState").style.display = "none";
+          document.getElementById("thankYouState").style.display = "block";
+        }
+      } catch (err) {
+        errorEl.textContent = "Something went wrong. Please try again.";
+        errorEl.style.display = "block";
+        btn.disabled = false;
+        btn.textContent = "Submit Feedback";
+      }
+    });
+  </script>
+</body>
+
+</html>
