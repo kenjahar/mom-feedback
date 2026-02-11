@@ -295,7 +295,7 @@
     if (preselectedRating >= 1 && preselectedRating <= 5) {
       selectStar(preselectedRating);
     }
-    // Submit feedback using Image beacon (reliable cross-domain, no CORS, no downloads)
+    // Submit feedback
     document.getElementById("submitBtn").addEventListener("click", (e) => {
       e.preventDefault();
       const clientName = document.getElementById("clientName").value.trim();
@@ -318,7 +318,7 @@
       const btn = document.getElementById("submitBtn");
       btn.disabled = true;
       btn.textContent = "Submitting...";
-      // Build API URL with all parameters
+      // Build API URL with all parameters as query string (GET request)
       const apiUrl = new URL(CONFIG.apiBaseUrl);
       apiUrl.searchParams.set("auth_type", "apikey");
       apiUrl.searchParams.set("zapikey", CONFIG.apiKey);
@@ -330,22 +330,31 @@
       apiUrl.searchParams.set("executive_name", executiveName);
       apiUrl.searchParams.set("executive_email", executiveEmail);
       apiUrl.searchParams.set("meeting_subject", meetingSubject);
-      // Use Image beacon: creates a GET request that bypasses CORS entirely
-      // The browser loads it as an "image" - the request reaches Zoho and executes
-      // the function. The response won't be a valid image, but that's fine.
+      const fullUrl = apiUrl.toString();
+      // METHOD: Use a hidden sandboxed iframe + script tag injection
+      // Step 1: Create a sandboxed iframe (sandbox prevents downloads)
+      let iframe = document.getElementById("submitFrame");
+      if (!iframe) {
+        iframe = document.createElement("iframe");
+        iframe.id = "submitFrame";
+        iframe.name = "submitFrame";
+        iframe.style.display = "none";
+        iframe.sandbox = "allow-scripts"; // blocks downloads, popups, forms
+        document.body.appendChild(iframe);
+      }
+      // Step 2: Also fire via script tag injection (most reliable cross-domain GET)
+      const script = document.createElement("script");
+      script.src = fullUrl;
+      script.onerror = function () {
+        // Expected: response isn't JS, but the request DID reach the server
+        this.remove();
+      };
+      script.onload = function () { this.remove(); };
+      document.head.appendChild(script);
+      // Step 3: Also fire via Image beacon as backup
       const beacon = new Image();
-      beacon.onload = function () {
-        // Unlikely to fire (response isn't an image), but handle it
-        showThankYou();
-      };
-      beacon.onerror = function () {
-        // This fires because the response isn't a valid image,
-        // but the request DID reach the server and the function executed.
-        showThankYou();
-      };
-      beacon.src = apiUrl.toString();
-      // Fallback: show thank you after 3 seconds regardless
-      setTimeout(showThankYou, 3000);
+      beacon.src = fullUrl;
+      // Show thank you after a delay
       let shown = false;
       function showThankYou() {
         if (shown) return;
@@ -353,6 +362,7 @@
         document.getElementById("formState").style.display = "none";
         document.getElementById("thankYouState").style.display = "block";
       }
+      setTimeout(showThankYou, 2500);
     });
   </script>
 </body>
